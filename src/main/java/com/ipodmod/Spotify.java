@@ -79,19 +79,14 @@ public class Spotify {
                 new Thread(() -> server.stop(1)).start();
             });
             server.start();
-            openBrowser(
+            Util.getPlatform().openUri(URI.create("https://accounts.spotify.com/authorize?response_type=code&client_id=" + enc(clientId.trim())
                 + "&redirect_uri=" + enc(REDIRECT) + "&scope=" + enc("user-read-playback-state user-modify-playback-state")
                 + "&code_challenge_method=S256&code_challenge=" + challenge + "&state=" + state));
             status = "Autoriza en el navegador";
         } catch (Exception e) { status = "Error: " + e.getMessage(); }
     }
 
-    private static synchronized void token  private static void openBrowser(String url) throws Exception {
-        String os = System.getProperty("os.name").toLowerCase();
-        ProcessBuilder pb = os.contains("win") ? new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url)
-            : new ProcessBuilder(os.contains("mac") ? "open" : "xdg-open", url);
-        pb.start();
-    }(String form) throws Exception {
+    private static synchronized void token(String form) throws Exception {
         HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://accounts.spotify.com/api/token"))
             .header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(form + "&client_id=" + enc(clientId()))).build(),
