@@ -3,7 +3,6 @@ package com.ipodmod;
 import com.google.gson.*;
 import com.sun.net.httpserver.HttpServer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Util;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -79,11 +78,18 @@ public class Spotify {
                 new Thread(() -> server.stop(1)).start();
             });
             server.start();
-            Util.getPlatform().openUri(URI.create("https://accounts.spotify.com/authorize?response_type=code&client_id=" + enc(clientId.trim())
+            openBrowser("https://accounts.spotify.com/authorize?response_type=code&client_id=" + enc(clientId.trim())
                 + "&redirect_uri=" + enc(REDIRECT) + "&scope=" + enc("user-read-playback-state user-modify-playback-state")
-                + "&code_challenge_method=S256&code_challenge=" + challenge + "&state=" + state));
+                + "&code_challenge_method=S256&code_challenge=" + challenge + "&state=" + state);
             status = "Autoriza en el navegador";
         } catch (Exception e) { status = "Error: " + e.getMessage(); }
+    }
+
+    private static void openBrowser(String url) throws Exception {
+        String os = System.getProperty("os.name").toLowerCase();
+        ProcessBuilder pb = os.contains("win") ? new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url)
+            : new ProcessBuilder(os.contains("mac") ? "open" : "xdg-open", url);
+        pb.start();
     }
 
     private static synchronized void token(String form) throws Exception {
